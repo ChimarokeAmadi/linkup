@@ -1,22 +1,27 @@
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import { dbStatus } from './config/db.js';
+import { authRoutes } from './routes/auth.js';
 
 // Builds the Express app (routes and middleware) without starting it, so tests can use it too.
-export function createApp({ clientOrigin }) {
+export function createApp(config) {
   const app = express();
 
+  app.set('trust proxy', 1); // behind the host's proxy, so rate limiting sees the real IP
   app.use(helmet()); // security headers
-  app.use(cors({ origin: clientOrigin, credentials: true })); // only our React app may call the API
+  app.use(cors({ origin: config.clientOrigin, credentials: true })); // only our React app may call the API
   app.use(express.json({ limit: '100kb' })); // parse JSON request bodies
+  app.use(cookieParser()); // read the login cookie
 
   app.get('/api/health', (_req, res) => {
     const database = dbStatus();
     res.status(database === 'connected' ? 200 : 503).json({ status: 'ok', database });
   });
 
-  // Routes for auth (phase 2) and rooms (phase 3) will be mounted here.
+  app.use('/api/auth', authRoutes(config));
+  // Chat room routes (phase 3) will be mounted here, behind requireAuth.
 
   app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 

@@ -5,6 +5,10 @@ import { connectDB, disconnectDB } from './src/config/db.js';
 import { createSocketServer } from './src/socket.js';
 
 // Entry point: connect to MongoDB, then start Express and Socket.IO on one port.
+if (!config.jwtSecret || config.jwtSecret.length < 32) {
+  console.error('JWT_SECRET must be set to a random string of at least 32 characters (see .env.example).');
+  process.exit(1);
+}
 try {
   await connectDB(config.mongodbUri);
 } catch (error) {
