@@ -2,6 +2,8 @@
 
 A real-time chat application: users create accounts, join chat rooms, send and receive messages instantly, and see who is online.
 
+**Live:** https://linkup-chatt.vercel.app · **API:** https://linkup-api-9hqy.onrender.com/api/health
+
 **Stack:** Node.js · Express 5 · Socket.IO 4 · MongoDB with Mongoose 9 · React 19 with React Router and Vite · JWT + bcrypt
 
 ## Project structure
@@ -114,3 +116,4 @@ cd server && npm test    # 38 tests; no database setup needed
 - [x] **Phase 3: Chat room creation and management.** `Room` model; routes to list, create, join and leave rooms; `CreateChatRoomForm`; live room list; Join/Leave; members list updated in real time with Socket.IO; Socket.IO authentication.
 - [x] **Phase 4: Real-time messaging.** Send and receive messages with Socket.IO; messages saved with the `Message` model; history with pagination; `MessageForm`; timestamps, sender names and avatars, typing indicator; members-only access and a rate limit.
 - [x] **Phase 5: Interface and styling.** Components per section; CSS organised into design tokens and per-area stylesheets; light/dark theme toggle; branded sign-in pages; room search; members drawer; responsive layouts for phone, tablet and desktop with media queries; accessibility improvements.
+- [x] **Phase 6: Deployment.** React app on Vercel (production Vite build, `/api` forwarded to the API, security and caching headers); Express + Socket.IO on Render (`render.yaml`); MongoDB Atlas; environment variables for secrets and allowed origins; socket tokens for the cross-domain WebSocket; tested live with two users.
