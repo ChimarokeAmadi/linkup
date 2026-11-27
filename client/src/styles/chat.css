@@ -93,11 +93,30 @@
   overflow-wrap: anywhere;
 }
 
+/* Your own messages: on the right, labelled "You", without an avatar. */
+.message.mine {
+  flex-direction: row-reverse;
+}
+
+.message.mine .message-gutter {
+  display: none;
+}
+
+.message.mine .message-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: min(75%, 560px);
+}
+
+.message.mine .message-meta {
+  flex-direction: row-reverse;
+}
+
 .message.mine .message-text {
   background: var(--accent-soft);
-  border-radius: 4px 12px 12px 12px;
+  border-radius: 12px 4px 12px 12px;
   padding: 6px 12px;
-  margin-left: -12px;
   width: fit-content;
 }
 
