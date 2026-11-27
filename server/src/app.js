@@ -2,8 +2,10 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import mongoose from 'mongoose';
 import { dbStatus } from './config/db.js';
 import { authRoutes } from './routes/auth.js';
+import { chatRoomRoutes } from './routes/chatRooms.js';
 
 // Builds the Express app (routes and middleware) without starting it, so tests can use it too.
 export function createApp(config) {
@@ -21,15 +23,20 @@ export function createApp(config) {
   });
 
   app.use('/api/auth', authRoutes(config));
-  // Chat room routes (phase 3) will be mounted here, behind requireAuth.
+  app.use('/api/rooms', chatRoomRoutes(config));
 
   app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 
   // Central error handler: one place that turns errors into JSON responses.
   app.use((err, _req, res, _next) => {
     if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON' });
+    if (err instanceof mongoose.Error.ValidationError) {
+      const fields = Object.fromEntries(Object.entries(err.errors).map(([key, e]) => [key, e.message]));
+      return res.status(400).json({ error: 'Please check the form', fields });
+    }
+    if (err.status) return res.status(err.status).json({ error: err.message, fields: err.fields });
     console.error(err);
-    res.status(err.status || 500).json({ error: err.status ? err.message : 'Something went wrong' });
+    res.status(500).json({ error: 'Something went wrong' });
   });
 
   return app;

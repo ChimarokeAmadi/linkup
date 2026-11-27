@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import mongoose from 'mongoose';
-import { io as connectClient } from 'socket.io-client';
 import { Message } from '../src/models/Message.js';
 import { User } from '../src/models/User.js';
 import { startTestServer } from './helpers.js';
@@ -31,12 +30,10 @@ describe('server', () => {
     assert.equal(res.headers.get('access-control-allow-origin'), 'http://localhost:5173');
   });
 
-  test('a Socket.IO client can connect', async () => {
-    const client = connectClient(app.baseUrl, { transports: ['websocket'] });
-    await new Promise((resolve, reject) => {
-      client.on('connect', resolve);
-      client.on('connect_error', reject);
-    });
+  test('Socket.IO accepts logged-in users and refuses everyone else', async () => {
+    await assert.rejects(app.connectSocket(), /Unauthorized/);
+    await assert.rejects(app.connectSocket('linkup_token=not-a-real-token'), /Unauthorized/);
+    const client = await app.connectSocket(await app.register('socketuser'));
     assert.ok(client.id);
     client.close();
   });

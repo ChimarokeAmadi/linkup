@@ -12,10 +12,12 @@ linkup/
     server.js                  entry point: connects to MongoDB, starts Express + Socket.IO on one port
     src/
       app.js                   middleware (helmet, CORS, JSON, cookies), routes, error handling
-      socket.js                Socket.IO server
+      socket.js                Socket.IO server (only logged-in users can connect)
       config/env.js, db.js     settings and the Mongoose connection
-      models/                  User, Message
+      models/                  User, Message, Room
       routes/auth.js           register, login, logout, me
+      routes/chatRooms.js      list, create, view, join, leave rooms
+      services/rooms.js        the chat room logic used by the routes
       middleware/auth.js       requireAuth: validates the JWT and protects routes
       utils/jwt.js             sign/verify tokens, cookie settings
     test/                      API tests against an in-memory MongoDB
@@ -23,8 +25,9 @@ linkup/
     src/
       App.jsx                  routes (React Router)
       context/AuthContext.jsx  the logged-in user, login/register/logout
-      components/              LoginForm, RegisterForm, RouteGuards, Field…
-      pages/Home.jsx           logged-in area
+      context/RoomsContext.jsx the room list, kept live with Socket.IO
+      components/              LoginForm, RegisterForm, CreateChatRoomForm, RoomList, AppLayout…
+      pages/                   Lobby (create a room), RoomPage (join/leave, members)
 ```
 
 ## How authentication works
@@ -34,6 +37,13 @@ linkup/
 3. **`requireAuth` middleware** verifies the token on protected routes (e.g. `GET /api/auth/me`) and loads the user.
 4. **Log out** (`POST /api/auth/logout`) clears the cookie.
 5. In React, `AuthContext` calls `/api/auth/me` on load, so a page refresh keeps you logged in. `ProtectedRoute` sends logged-out users to `/login`.
+
+## How chat rooms work
+
+- `POST /api/rooms` creates a room (names are unique, ignoring case) and the creator joins it.
+- `POST /api/rooms/:id/join` and `/leave` add or remove the user with MongoDB's atomic `$addToSet` / `$pull`, so joining twice or at the same moment can't corrupt the list.
+- After each change the server emits **`room:updated`** over Socket.IO with the room and its members. Every open browser updates its room list and member list immediately, without refreshing.
+- Socket.IO connections are checked with the same JWT cookie as the API.
 
 ## Run it locally
 
@@ -55,11 +65,11 @@ npm run dev              # http://localhost:5173 (forwards /api to the server)
 Check the API: http://localhost:5050/api/health returns `{"status":"ok","database":"connected"}`.
 
 ```bash
-cd server && npm test    # 17 tests; no database setup needed
+cd server && npm test    # 27 tests; no database setup needed
 ```
 
 ## Progress
 
 - [x] **Phase 1: Project setup and database configuration.** Express server with security headers, CORS and JSON parsing; Socket.IO on the same port; MongoDB connection with Mongoose; `User` and `Message` models with validation and indexes; health check; tests.
 - [x] **Phase 2: User authentication.** Register, login and logout routes; bcrypt password hashing; JWT sessions in an httpOnly cookie; `requireAuth` middleware; React `LoginForm` and `RegisterForm` with validation; React Router with protected routes.
-- [ ] Phase 3: Chat rooms
+- [x] **Phase 3: Chat room creation and management.** `Room` model; routes to list, create, join and leave rooms; `CreateChatRoomForm`; live room list; Join/Leave; members list updated in real time with Socket.IO; Socket.IO authentication.

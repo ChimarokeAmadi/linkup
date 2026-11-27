@@ -19,6 +19,7 @@ try {
 const app = createApp(config);
 const server = http.createServer(app);
 const io = createSocketServer(server, config);
+app.set('io', io); // lets API routes push real-time updates to connected clients
 
 server.listen(config.port, () => {
   console.log(`Linkup server listening on http://localhost:${config.port}`);
