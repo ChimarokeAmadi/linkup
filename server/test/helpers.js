@@ -9,7 +9,7 @@ import { User } from '../src/models/User.js';
 import { createSocketServer } from '../src/socket.js';
 
 export const testConfig = {
-  clientOrigin: 'http://localhost:5173',
+  clientOrigin: ['http://localhost:5173'],
   jwtSecret: 'test-secret-that-is-long-enough-0123456789',
   isProduction: false,
 };

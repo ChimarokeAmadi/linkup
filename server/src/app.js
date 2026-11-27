@@ -11,7 +11,7 @@ import { chatRoomRoutes } from './routes/chatRooms.js';
 export function createApp(config) {
   const app = express();
 
-  app.set('trust proxy', 1); // behind the host's proxy, so rate limiting sees the real IP
+  app.set('trust proxy', config.trustProxy ?? 1); // behind the host's proxy, so rate limiting sees the real IP
   app.use(helmet()); // security headers
   app.use(cors({ origin: config.clientOrigin, credentials: true })); // only our React app may call the API
   app.use(express.json({ limit: '100kb' })); // parse JSON request bodies

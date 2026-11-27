@@ -1,25 +1,27 @@
 import bcrypt from 'bcrypt';
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import mongoose from 'mongoose';
 import { requireAuth } from '../middleware/auth.js';
 import { User } from '../models/User.js';
-import { signToken, TOKEN_COOKIE, tokenCookieOptions } from '../utils/jwt.js';
+import { signSocketToken, signToken, TOKEN_COOKIE, tokenCookieOptions } from '../utils/jwt.js';
 
 const SALT_ROUNDS = 12;
 // Compared against when the email doesn't exist, so a wrong email takes as long as a wrong password.
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', SALT_ROUNDS);
 
-// POST /api/auth/register · POST /api/auth/login · POST /api/auth/logout · GET /api/auth/me
+// POST /api/auth/register · POST /api/auth/login · POST /api/auth/logout · GET /api/auth/me · GET /api/auth/socket-token
 export function authRoutes({ jwtSecret, isProduction }) {
   const router = Router();
   const cookieOptions = tokenCookieOptions(isProduction);
   const { maxAge: _maxAge, ...clearOptions } = cookieOptions;
 
-  // Slows down password guessing: 20 attempts per 15 minutes per IP address.
+  // Slows down password guessing: 20 attempts per 15 minutes per IP address and email.
+  // (Counting per email too means people sharing an IP, e.g. behind a proxy, don't block each other.)
   const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 20,
+    keyGenerator: (req) => `${ipKeyGenerator(req.ip)}:${String(req.body?.email ?? '').trim().toLowerCase()}`,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     message: { error: 'Too many attempts. Try again in a few minutes.' },
@@ -80,6 +82,12 @@ export function authRoutes({ jwtSecret, isProduction }) {
   // Who am I? Used by the React app on load to restore the session. Protected by the middleware.
   router.get('/me', requireAuth(jwtSecret), (req, res) => {
     res.json({ user: req.user });
+  });
+
+  // A short-lived token for the Socket.IO connection (see signSocketToken).
+  router.get('/socket-token', requireAuth(jwtSecret), (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json({ token: signSocketToken(req.user._id, jwtSecret) });
   });
 
   return router;

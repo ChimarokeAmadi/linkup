@@ -39,8 +39,17 @@ export function RoomsProvider({ children }) {
 
   useEffect(() => {
     loadRooms();
-    // Same origin as the page (Vite forwards /socket.io), so the login cookie is sent.
-    const s = io({ withCredentials: true });
+    // In development Socket.IO is on the same origin (Vite forwards /socket.io). In production
+    // it is on its own server (VITE_SOCKET_URL), so each (re)connection first asks the API for a
+    // one-minute socket token, because the login cookie isn't sent to another domain.
+    const s = io(import.meta.env.VITE_SOCKET_URL || undefined, {
+      withCredentials: true,
+      auth: (send) => {
+        api('/auth/socket-token')
+          .then(({ token }) => send({ token }))
+          .catch(() => send({}));
+      },
+    });
     let firstConnect = true;
     s.on('connect', () => {
       setConnected(true);

@@ -11,7 +11,9 @@ export const config = {
   mongodbUri: process.env.MONGODB_URI,
   // Secret used to sign the login tokens (JWT). Long and random; never committed.
   jwtSecret: process.env.JWT_SECRET,
-  // The React app's address, allowed by CORS for both HTTP and Socket.IO.
-  clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  // The React app's address(es), allowed by CORS for both HTTP and Socket.IO. Comma-separated.
+  clientOrigin: (process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(',').map((o) => o.trim()),
+  // How many proxies sit in front of the server (Render's load balancer = 1).
+  trustProxy: Number(process.env.TRUST_PROXY ?? 1),
   isProduction: process.env.NODE_ENV === 'production',
 };

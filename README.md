@@ -69,6 +69,21 @@ The UI is split into React components per area (auth forms, room list, chat, mem
 
 Accessibility: labelled inputs and buttons, visible focus outlines, a "skip to content" link, live regions for new messages and typing, Esc closes the members drawer, and reduced motion is respected.
 
+## Deployment
+
+```
+ Browser ──── https://<app>.vercel.app ────▶ Vercel: the built React app (static files, CDN)
+    │                     │  /api/*  is forwarded (rewrite) ──▶ Render: Express API ──▶ MongoDB Atlas
+    └── Socket.IO (WebSocket) ─────────────────────────────────▶ Render: Socket.IO
+```
+
+- **Vercel** serves the React app. It can't run Socket.IO (its functions are short-lived), so the server runs on **Render**, which keeps a Node process alive.
+- **Same-origin API:** Vercel forwards `/api/*` to Render (`client/vercel.json`), so the login cookie belongs to the Vercel domain and works in every browser (no third-party cookies).
+- **Socket.IO** connects straight to Render (`VITE_SOCKET_URL` in `client/.env.production`). Because the cookie isn't sent to another domain, the browser first gets a one-minute **socket token** from `GET /api/auth/socket-token` and passes it in the handshake.
+- **Build:** `vite build` bundles, tree-shakes and minifies the React app into hashed files, served with long-term caching.
+- **Configuration:** Render (`render.yaml`) sets `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET` (generated) and `CLIENT_ORIGIN` (the Vercel URL, allowed by CORS and Socket.IO). In production the cookie is `Secure`.
+- Render's free plan sleeps after 15 minutes without traffic; the first request after that takes up to a minute while it wakes.
+
 ## Run it locally
 
 Requires Node.js 20.19 or newer and a MongoDB database (local, or a free MongoDB Atlas cluster).
@@ -89,7 +104,7 @@ npm run dev              # http://localhost:5173 (forwards /api to the server)
 Check the API: http://localhost:5050/api/health returns `{"status":"ok","database":"connected"}`.
 
 ```bash
-cd server && npm test    # 35 tests; no database setup needed
+cd server && npm test    # 38 tests; no database setup needed
 ```
 
 ## Progress

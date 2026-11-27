@@ -79,6 +79,41 @@ describe('login and logout', () => {
   });
 });
 
+describe('socket tokens (for Socket.IO on another domain)', () => {
+  test('a logged-in user gets a short-lived socket token that opens a connection', async () => {
+    const cookie = await app.register('sockety');
+    const res = await fetch(`${app.baseUrl}/api/auth/socket-token`, { headers: { Cookie: cookie } });
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    const { token } = await res.json();
+    const { io: connectClient } = await import('socket.io-client');
+    const socket = connectClient(app.baseUrl, { transports: ['websocket'], auth: { token }, reconnection: false });
+    await new Promise((resolve, reject) => {
+      socket.on('connect', resolve);
+      socket.on('connect_error', reject);
+    });
+    socket.close();
+  });
+
+  test('needs a login', async () => {
+    assert.equal((await fetch(`${app.baseUrl}/api/auth/socket-token`)).status, 401);
+  });
+
+  test('a socket token cannot be used to log in, and a login token cannot be used as a socket token', async () => {
+    const user = await User.findOne({ username: 'sockety' });
+    const { signSocketToken } = await import('../src/utils/jwt.js');
+    const socketToken = signSocketToken(user._id, testConfig.jwtSecret);
+    assert.equal((await me(`linkup_token=${socketToken}`)).status, 401);
+
+    const { io: connectClient } = await import('socket.io-client');
+    const loginToken = signToken(user._id, testConfig.jwtSecret);
+    const socket = connectClient(app.baseUrl, { transports: ['websocket'], auth: { token: loginToken }, reconnection: false });
+    const error = await new Promise((resolve) => socket.on('connect_error', resolve));
+    assert.match(error.message, /Unauthorized/);
+    socket.close();
+  });
+});
+
 describe('auth middleware', () => {
   test('blocks requests with no token', async () => {
     assert.equal((await me()).status, 401);

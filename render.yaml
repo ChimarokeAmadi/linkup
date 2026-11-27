@@ -1,0 +1,24 @@
+# Render Blueprint for the Linkup API (Express + Socket.IO).
+# Render keeps a server running, which Socket.IO needs for its live connections.
+# Create it on render.com: New → Blueprint → pick this repository.
+services:
+  - type: web
+    name: linkup-api
+    runtime: node
+    plan: free
+    region: virginia # same AWS region as the MongoDB Atlas cluster (us-east-1)
+    rootDir: server
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: JWT_SECRET
+        generateValue: true # Render creates a random secret
+      - key: MONGODB_URI
+        sync: false # asked for when the Blueprint is created
+      - key: CLIENT_ORIGIN
+        sync: false # the Vercel URL of the React app, e.g. https://linkup-chat.vercel.app

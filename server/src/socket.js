@@ -38,10 +38,14 @@ export function createSocketServer(httpServer, { clientOrigin, jwtSecret }) {
     cors: { origin: clientOrigin, credentials: true },
   });
 
-  // Only logged-in users can connect: the same JWT cookie as the API is checked here.
+  // Only logged-in users can connect: either a socket token from GET /api/auth/socket-token
+  // (production, where the socket server is on another domain) or the login cookie (same domain).
   io.use(async (socket, next) => {
     try {
-      const userId = verifyToken(readCookie(socket.handshake.headers.cookie, TOKEN_COOKIE), jwtSecret);
+      const socketToken = socket.handshake.auth?.token;
+      const userId = socketToken
+        ? verifyToken(socketToken, jwtSecret, 'socket')
+        : verifyToken(readCookie(socket.handshake.headers.cookie, TOKEN_COOKIE), jwtSecret);
       const user = userId && (await User.findById(userId));
       if (!user) return next(new Error('Unauthorized'));
       socket.data.user = user;
