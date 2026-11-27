@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api } from '../api.js';
 import Avatar from '../components/Avatar.jsx';
+import ChatRoom from '../components/ChatRoom.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useRooms } from '../context/RoomsContext.jsx';
 
-// One chat room: its details, a Join/Leave button and the members list.
+// One chat room: its details, a Join/Leave button, the conversation (for members) and the members list.
 // The room comes from the live room list, so member changes appear without a refresh.
 export default function RoomPage() {
   const { id } = useParams();
@@ -69,9 +70,7 @@ export default function RoomPage() {
       <div className="room-body">
         <section className="chat-area" aria-label="Messages">
           {joined ? (
-            <div className="empty-state">
-              <p className="muted">You're in #{room.name}. Messages will appear here.</p>
-            </div>
+            <ChatRoom key={room._id} room={room} />
           ) : (
             <div className="empty-state">
               <p className="muted">Join this room to take part in the conversation.</p>

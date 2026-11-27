@@ -12,12 +12,13 @@ linkup/
     server.js                  entry point: connects to MongoDB, starts Express + Socket.IO on one port
     src/
       app.js                   middleware (helmet, CORS, JSON, cookies), routes, error handling
-      socket.js                Socket.IO server (only logged-in users can connect)
+      socket.js                Socket.IO server: login check, enter/exit room, send message, typing
       config/env.js, db.js     settings and the Mongoose connection
       models/                  User, Message, Room
       routes/auth.js           register, login, logout, me
       routes/chatRooms.js      list, create, view, join, leave rooms
       services/rooms.js        the chat room logic used by the routes
+      services/messages.js     message history and sending (members only)
       middleware/auth.js       requireAuth: validates the JWT and protects routes
       utils/jwt.js             sign/verify tokens, cookie settings
     test/                      API tests against an in-memory MongoDB
@@ -25,8 +26,9 @@ linkup/
     src/
       App.jsx                  routes (React Router)
       context/AuthContext.jsx  the logged-in user, login/register/logout
-      context/RoomsContext.jsx the room list, kept live with Socket.IO
-      components/              LoginForm, RegisterForm, CreateChatRoomForm, RoomList, AppLayout…
+      context/RoomsContext.jsx the room list and the Socket.IO connection
+      hooks/useRoomChat.js     a room's messages: history, live updates, sending, typing
+      components/              LoginForm, RegisterForm, CreateChatRoomForm, RoomList, ChatRoom, MessageList, MessageForm…
       pages/                   Lobby (create a room), RoomPage (join/leave, members)
 ```
 
@@ -44,6 +46,14 @@ linkup/
 - `POST /api/rooms/:id/join` and `/leave` add or remove the user with MongoDB's atomic `$addToSet` / `$pull`, so joining twice or at the same moment can't corrupt the list.
 - After each change the server emits **`room:updated`** over Socket.IO with the room and its members. Every open browser updates its room list and member list immediately, without refreshing.
 - Socket.IO connections are checked with the same JWT cookie as the API.
+
+## How real-time messaging works
+
+1. Opening a room loads its last 50 messages over HTTP (`GET /api/rooms/:id/messages`, with "Load earlier messages" for older pages), and the browser sends `room:enter` over Socket.IO. The server checks the user is a member and adds the connection to that room's channel.
+2. Sending: the `MessageForm` emits `message:send`. The server checks membership and length, applies a rate limit (10 messages per 5 seconds), saves the message with Mongoose, and emits `message:new` to everyone in the room's channel. The sender gets an acknowledgement, so errors appear in the form and the text isn't lost.
+3. Every browser in the room adds the message immediately, with the sender's name, avatar and time. Messages are grouped by sender, with day separators and your own messages highlighted.
+4. While someone types, a `typing` event shows "ben is typing…" to the others (never stored).
+5. After a dropped connection the browser re-enters the room and reloads the latest messages, so nothing is missed. Leaving a room stops its messages immediately.
 
 ## Run it locally
 
@@ -65,7 +75,7 @@ npm run dev              # http://localhost:5173 (forwards /api to the server)
 Check the API: http://localhost:5050/api/health returns `{"status":"ok","database":"connected"}`.
 
 ```bash
-cd server && npm test    # 27 tests; no database setup needed
+cd server && npm test    # 35 tests; no database setup needed
 ```
 
 ## Progress
@@ -73,3 +83,4 @@ cd server && npm test    # 27 tests; no database setup needed
 - [x] **Phase 1: Project setup and database configuration.** Express server with security headers, CORS and JSON parsing; Socket.IO on the same port; MongoDB connection with Mongoose; `User` and `Message` models with validation and indexes; health check; tests.
 - [x] **Phase 2: User authentication.** Register, login and logout routes; bcrypt password hashing; JWT sessions in an httpOnly cookie; `requireAuth` middleware; React `LoginForm` and `RegisterForm` with validation; React Router with protected routes.
 - [x] **Phase 3: Chat room creation and management.** `Room` model; routes to list, create, join and leave rooms; `CreateChatRoomForm`; live room list; Join/Leave; members list updated in real time with Socket.IO; Socket.IO authentication.
+- [x] **Phase 4: Real-time messaging.** Send and receive messages with Socket.IO; messages saved with the `Message` model; history with pagination; `MessageForm`; timestamps, sender names and avatars, typing indicator; members-only access and a rate limit.
