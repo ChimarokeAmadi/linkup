@@ -1,0 +1,212 @@
+/* A chat room: header, conversation column and the members panel/drawer. */
+
+.room {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.room-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.room-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.room-title h1 {
+  font-size: 1.25rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.room-title .muted {
+  font-size: 0.875rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.room-hash {
+  color: var(--muted);
+  font-weight: 700;
+  margin-right: 2px;
+}
+
+.back-link,
+.members-toggle,
+.members-close {
+  display: none;
+}
+
+.room-error {
+  margin: 12px 24px 0;
+}
+
+.room-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 250px;
+}
+
+.chat-area {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.join-prompt {
+  margin: auto;
+}
+
+.join-prompt h2 {
+  font-size: 1.25rem;
+}
+
+.join-prompt .button {
+  margin-top: 8px;
+}
+
+.join-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+/* Members */
+.members {
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.members-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+}
+
+.members .count {
+  margin-left: 4px;
+  font-weight: 600;
+}
+
+.members ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.members li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  min-width: 0;
+}
+
+.member-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drawer-backdrop {
+  display: none;
+}
+
+/* Tablet and phone: the members list becomes a drawer, opened from the header. */
+@media (max-width: 1100px) {
+  .room-body {
+    grid-template-columns: 1fr;
+  }
+
+  .members-toggle,
+  .members-close {
+    display: inline-flex;
+  }
+
+  .members-toggle {
+    padding: 7px 10px;
+  }
+
+  .members {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    width: min(320px, 85vw);
+    border-left: 1px solid var(--border);
+    box-shadow: var(--shadow-drawer);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition:
+      transform 0.2s ease,
+      visibility 0.2s;
+  }
+
+  .members.open {
+    transform: none;
+    visibility: visible;
+  }
+
+  .drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: var(--backdrop);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .room-head {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+
+  .back-link {
+    display: inline-grid;
+  }
+
+  .room-title h1 {
+    font-size: 1.0625rem;
+  }
+
+  .room-title .muted {
+    font-size: 0.8125rem;
+  }
+
+  .room-error {
+    margin: 8px 12px 0;
+  }
+}

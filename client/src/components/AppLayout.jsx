@@ -5,6 +5,7 @@ import { RoomsProvider, useRooms } from '../context/RoomsContext.jsx';
 import Avatar from './Avatar.jsx';
 import Logo from './Logo.jsx';
 import RoomList from './RoomList.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 
 // The logged-in screen: top bar, room list on the left, the current page on the right.
 export default function AppLayout() {
@@ -30,6 +31,9 @@ function Shell() {
 
   return (
     <div className="app" data-view={inRoom ? 'room' : 'lobby'}>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
       <header className="topbar">
         <Logo />
         <div className="topbar-user">
@@ -37,6 +41,7 @@ function Shell() {
             <span className="live-dot" aria-hidden="true" />
             {connected ? 'Live' : 'Connecting…'}
           </span>
+          <ThemeToggle />
           <Avatar name={user.username} />
           <span className="topbar-name">{user.username}</span>
           <button className="button button-ghost" onClick={handleLogout} disabled={pending}>
@@ -46,7 +51,7 @@ function Shell() {
       </header>
       <div className="workspace">
         <RoomList />
-        <main className="main">
+        <main className="main" id="main" tabIndex={-1}>
           <Outlet />
         </main>
       </div>

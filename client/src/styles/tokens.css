@@ -1,0 +1,84 @@
+/*
+ * Design tokens: every colour, radius and shadow the app uses, in one place.
+ * Light is the default; dark follows the device setting unless the user picked a
+ * theme with the toggle (stored as data-theme on <html>).
+ *
+ * Breakpoints used across the stylesheets:
+ *   phone    ≤ 760px   one column; the room list is the home screen, a room fills the screen
+ *   tablet   ≤ 1100px  narrower room list; members open as a drawer
+ *   desktop  > 1100px  room list, conversation and members side by side
+ */
+:root {
+  color-scheme: light;
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #f0f1f7;
+  --border: #e3e5ee;
+  --text: #171a2b;
+  --muted: #5d6279;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: #eef0ff;
+  --accent-text: #ffffff;
+  --danger: #c0262d;
+  --danger-soft: #fdecec;
+  --success: #16a34a;
+  --warning: #d19a00;
+  --backdrop: rgb(15 17 23 / 0.45);
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px rgb(16 24 40 / 0.06);
+  --shadow-drawer: -12px 0 32px rgb(16 24 40 / 0.12);
+  --avatar-bg: 85% 93%;
+  --avatar-fg: 55% 38%;
+  --radius-sm: 8px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --brand-gradient: linear-gradient(150deg, #4f46e5 0%, #7c3aed 55%, #c026d3 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #0f1117;
+    --surface: #171a24;
+    --surface-2: #1e2230;
+    --border: #2a2e3d;
+    --text: #e8e9f0;
+    --muted: #9a9fb5;
+    --accent: #7c74ff;
+    --accent-hover: #918aff;
+    --accent-soft: #25244d;
+    --accent-text: #ffffff;
+    --danger: #ff7a7f;
+    --danger-soft: #3a1c20;
+    --success: #34d17a;
+    --warning: #f2c14e;
+    --backdrop: rgb(0 0 0 / 0.6);
+    --shadow: none;
+    --shadow-drawer: -12px 0 32px rgb(0 0 0 / 0.5);
+    --avatar-bg: 35% 24%;
+    --avatar-fg: 90% 82%;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0f1117;
+  --surface: #171a24;
+  --surface-2: #1e2230;
+  --border: #2a2e3d;
+  --text: #e8e9f0;
+  --muted: #9a9fb5;
+  --accent: #7c74ff;
+  --accent-hover: #918aff;
+  --accent-soft: #25244d;
+  --accent-text: #ffffff;
+  --danger: #ff7a7f;
+  --danger-soft: #3a1c20;
+  --success: #34d17a;
+  --warning: #f2c14e;
+  --backdrop: rgb(0 0 0 / 0.6);
+  --shadow: none;
+  --shadow-drawer: -12px 0 32px rgb(0 0 0 / 0.5);
+  --avatar-bg: 35% 24%;
+  --avatar-fg: 90% 82%;
+}

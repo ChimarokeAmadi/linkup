@@ -28,7 +28,9 @@ linkup/
       context/AuthContext.jsx  the logged-in user, login/register/logout
       context/RoomsContext.jsx the room list and the Socket.IO connection
       hooks/useRoomChat.js     a room's messages: history, live updates, sending, typing
-      components/              LoginForm, RegisterForm, CreateChatRoomForm, RoomList, ChatRoom, MessageList, MessageForm…
+      components/              LoginForm, RegisterForm, CreateChatRoomForm, RoomList, ChatRoom, MessageList,
+                               MessageForm, MembersPanel, ThemeToggle, AuthLayout, AppLayout…
+      styles/                  tokens (colours, themes), base, forms, auth, layout, room, chat
       pages/                   Lobby (create a room), RoomPage (join/leave, members)
 ```
 
@@ -54,6 +56,18 @@ linkup/
 3. Every browser in the room adds the message immediately, with the sender's name, avatar and time. Messages are grouped by sender, with day separators and your own messages highlighted.
 4. While someone types, a `typing` event shows "ben is typing…" to the others (never stored).
 5. After a dropped connection the browser re-enters the room and reloads the latest messages, so nothing is missed. Leaving a room stops its messages immediately.
+
+## Interface and responsive design
+
+The UI is split into React components per area (auth forms, room list, chat, members) and styled with plain CSS organised in `client/src/styles/`. All colours come from design tokens in `tokens.css`, so light and dark themes are one set of variables each. Dark mode follows the device and can be switched with the toggle (the choice is remembered).
+
+| Screen width | Layout |
+|---|---|
+| Desktop (> 1100px) | Room list, conversation and members side by side; sign-in pages show a brand panel (from 960px) |
+| Tablet (≤ 1100px) | Narrower room list; members open as a slide-in drawer |
+| Phone (≤ 760px) | One column: the room list is the home screen, a room fills the screen with a back button; 16px inputs so iOS doesn't zoom |
+
+Accessibility: labelled inputs and buttons, visible focus outlines, a "skip to content" link, live regions for new messages and typing, Esc closes the members drawer, and reduced motion is respected.
 
 ## Run it locally
 
@@ -84,3 +98,4 @@ cd server && npm test    # 35 tests; no database setup needed
 - [x] **Phase 2: User authentication.** Register, login and logout routes; bcrypt password hashing; JWT sessions in an httpOnly cookie; `requireAuth` middleware; React `LoginForm` and `RegisterForm` with validation; React Router with protected routes.
 - [x] **Phase 3: Chat room creation and management.** `Room` model; routes to list, create, join and leave rooms; `CreateChatRoomForm`; live room list; Join/Leave; members list updated in real time with Socket.IO; Socket.IO authentication.
 - [x] **Phase 4: Real-time messaging.** Send and receive messages with Socket.IO; messages saved with the `Message` model; history with pagination; `MessageForm`; timestamps, sender names and avatars, typing indicator; members-only access and a rate limit.
+- [x] **Phase 5: Interface and styling.** Components per section; CSS organised into design tokens and per-area stylesheets; light/dark theme toggle; branded sign-in pages; room search; members drawer; responsive layouts for phone, tablet and desktop with media queries; accessibility improvements.

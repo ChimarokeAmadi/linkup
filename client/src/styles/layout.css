@@ -1,0 +1,261 @@
+/* The logged-in frame: top bar, room list (sidebar), main area, lobby. */
+
+.app {
+  height: 100vh;
+  height: 100dvh; /* the real visible height on mobile browsers */
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.topbar-name {
+  margin-right: 4px;
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warning);
+}
+
+.live.on .live-dot {
+  background: var(--success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 25%, transparent);
+}
+
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 290px 1fr;
+}
+
+.main {
+  min-width: 0;
+  overflow-y: auto;
+  outline: none;
+}
+
+/* Room list */
+.sidebar {
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  padding: 16px 12px;
+  overflow-y: auto;
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 12px;
+}
+
+.sidebar h2,
+.members h2,
+.card h2 {
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.sidebar-empty {
+  padding: 8px;
+  font-size: 0.9375rem;
+}
+
+.search {
+  position: relative;
+  margin: 0 4px 12px;
+  color: var(--muted);
+}
+
+.search svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.search input {
+  width: 100%;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 8px 10px 8px 32px;
+}
+
+.search input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.room-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.room-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: var(--radius);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.room-link:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.room-link.active {
+  background: var(--accent-soft);
+}
+
+.room-link.active .room-name {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.room-icon {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.room-link.active .room-icon {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.room-link-text {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+
+.room-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.room-meta {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.room-skeleton {
+  height: 48px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+/* Lobby (home page): welcome and the create-room form */
+.lobby {
+  max-width: 520px;
+  margin: 48px auto;
+  padding: 0 16px;
+  display: grid;
+  gap: 24px;
+}
+
+.lobby .muted {
+  margin-top: 4px;
+}
+
+/* Tablet */
+@media (max-width: 1100px) {
+  .workspace {
+    grid-template-columns: 250px 1fr;
+  }
+}
+
+/* Phone: one column. On the lobby the room list sits on top; inside a room it is hidden
+   and the room fills the screen (with a back button). */
+@media (max-width: 760px) {
+  .topbar {
+    padding: 8px 12px;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .app[data-view='room'] .workspace {
+    grid-template-rows: 1fr;
+  }
+
+  .app[data-view='room'] .sidebar {
+    display: none;
+  }
+
+  .app[data-view='lobby'] .sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    max-height: 45vh;
+  }
+
+  .lobby {
+    margin: 24px auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar-name,
+  .live {
+    display: none;
+  }
+
+  .lobby h1 {
+    font-size: 1.25rem;
+  }
+}
